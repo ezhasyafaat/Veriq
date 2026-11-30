@@ -1,20 +1,539 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Veriq</title>
-    <script>
-      try {
-        var t = localStorage.getItem('veriq-theme');
-        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {}
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sky" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Veriq: investigations for customer support teams</title>
+<meta name="description" content="Veriq reads transaction data, service health and logs, then explains why a customer's transaction failed, with a source on every claim.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Veriq: investigations for customer support teams">
+<meta property="og:description" content="The cause of a failed transaction, explained with its evidence, without waiting for an engineer.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fafafa">
+<!-- <link rel="canonical" href="https://[veriq domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<!-- Fonts are self-hosted: pilot customers run Veriq inside their own network, often without outbound internet. -->
+<link rel="stylesheet" href="/kit/fonts/plex.css">
+<link rel="stylesheet" href="/kit/system.css">
+<link rel="stylesheet" href="/kit/ui/cards.css">
+<link rel="stylesheet" href="/kit/motion/motion.css">
+<link rel="stylesheet" href="/kit/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/kit/layout/layout.css">
+<link rel="stylesheet" href="/kit/icons/icon.css">
+<style>
+:root {
+  --p-bg: #fafafa; --p-surface: #ffffff; --p-ink: #18181b; --p-muted: #52525b;
+  --p-accent: #1d4ed8; --p-accent-ink: #fafafa; --p-action: #1d4ed8; --p-action-ink: #fafafa;
+  --p-inv-bg: #18181b; --p-inv-surface: #252528; --p-inv-ink: #fafafa; --p-inv-muted: #9b9b9d;
+  --p-inv-accent: #fafafa; --p-inv-accent-ink: #18181b; --p-inv-action: #fafafa; --p-inv-action-ink: #18181b;
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="/kit/ui/base.css">
+<link rel="stylesheet" href="/kit/ui/window/fragment.css">
+<link rel="stylesheet" href="/kit/ui/chat/fragment.css">
+<link rel="stylesheet" href="/kit/ui/checklist/fragment.css">
+<link rel="stylesheet" href="/kit/ui/toggles/fragment.css">
+<link rel="stylesheet" href="/kit/ui/integrations/fragment.css">
+<link rel="stylesheet" href="/kit/ui/notify/fragment.css">
+<link rel="stylesheet" href="/kit/ui/code/fragment.css">
+<link rel="stylesheet" href="/kit/ui/pipeline-board/fragment.css">
+<link rel="stylesheet" href="/kit/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/kit/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/kit/moments/moments.js">
+<link rel="modulepreload" href="/kit/moments/lib.js">
+<link rel="modulepreload" href="/kit/moments/letters-assemble/moment.js">
+<link rel="modulepreload" href="/kit/moments/line-carries-colour/moment.js">
+<style>
+  /* hero collage: pieces sized in % of the collage, text in container units so the phone shows the same picture smaller */
+  .ly-collage { container-type: inline-size; }
+  .ly-collage .ly-piece { background: #fff; color: #18181b; border: 1px solid rgb(24 24 27 / .1); box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 22px 48px -22px rgb(24 24 27 / .35); padding: 3.2cqw 3.6cqw; display: grid; align-content: start; gap: 1.6cqw; font: 400 max(13px, 2cqw)/1.4 var(--font-text); }
+  .pc-lbl { color: #52525b; font-size: max(13px, 1.7cqw); }
+  .pc-h { font: 500 max(13px, 2.6cqw)/1.25 var(--font-display); letter-spacing: -0.01em; }
+  .pc-mono { font-family: var(--font-mono); font-size: max(13px, 1.75cqw); }
+  .pc-row { display: grid; grid-template-columns: 1fr auto; gap: 2cqw; align-items: baseline; padding-top: 1.4cqw; border-top: 1px solid #e4e4e7; }
+  .pc-ref { font-family: var(--font-mono); font-size: max(13px, 1.6cqw); color: #1d4ed8; }
+  .pc-chips { display: flex; flex-wrap: wrap; gap: 1cqw; }
+  .pc-chip { font-family: var(--font-mono); font-size: max(13px, 1.55cqw); padding: .4cqw 1.2cqw; border: 1px solid #e4e4e7; background: #fafafa; color: #3f3f46; }
+  .pc-amber { color: #92400e; } .pc-red { color: #b91c1c; } .pc-green { color: #166534; }
+  .pc-step { display: grid; grid-template-columns: 3.6cqw 13cqw 1fr; gap: 1.4cqw; align-items: baseline; }
+  .pc-step span:first-child { color: #71717a; }
+  .pc-btns { display: flex; gap: 1.4cqw; margin-top: .6cqw; }
+  .pc-btn { padding: .9cqw 2cqw; border: 1px solid #d4d4d8; font-weight: 500; }
+  .pc-btn--on { background: #1d4ed8; border-color: #1d4ed8; color: #fafafa; }
+  /* the last piece of each set ends near the collage corner; its right end stays clear for the pause disc */
+  .pc-last { padding-right: 9cqw; }
+  @media (max-width: 639px) { .pc-hide-sm { display: none; } }
+
+  #guardrails .panel { --p-h: 320px; }
+  @media (max-width: 639px) { #guardrails .panel { --p-h: 240px; } }
+  #evidence .frame--hero { height: 420px; }
+  @media (max-width: 1023px) { #evidence .frame--hero { height: 380px; } }
+  #connectors .frame--split .dg { position: absolute; inset: 0; }
+  #status .frame--split { aspect-ratio: auto; height: 420px; }
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  .names4 { margin-top: var(--s-7); }
+  .names4 h3 { font: 500 var(--t-body)/1.5 var(--font-text); margin: 0; }
+  .names4 p { margin: var(--s-1) 0 0; color: var(--muted, #52525b); }
+  .status-rows { margin-top: var(--s-6); }
+  .status-rows .rows__row { display: grid; grid-template-columns: 1fr auto; gap: var(--s-4); padding: var(--s-3) 0; border-bottom: 1px solid rgb(24 24 27 / .12); }
+  .status-rows dd { margin: 0; font-family: var(--font-mono); font-size: 14px; color: var(--muted, #52525b); }
+  .mo-la__sub { max-width: 52ch; }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero triptych, nav nav-mega, close close-type, footer footer-statement, rhythm surface-pairs, buttons solid, mark arc,
+           grounds evidence bg-dots and faq bg-band, palette Veriq's own (zinc and blue-700, DESIGN.md), type plex, radius sharp
+     moments: letters-assemble in #standard (the product's rule, set large), line-carries-colour in #connectors (the move onto the surface ground) -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Veriq</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#answer">Product <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Investigations</p>
+              <a href="#answer">The answer<span>An investigation with sources</span></a>
+              <a href="#guardrails">Guardrails<span>What it will not do</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Platform</p>
+              <a href="#evidence">Evidence<span>Every claim tied to a tool call</span></a>
+              <a href="#connectors">Connectors<span>Read-only, per organization</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#evidence">
+              <div class="panel"><div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:24px">
+                <div class="ui ui-notify" data-ui="notify" data-ui-still>
+                  <ul class="ui-notify__list" data-notify-list>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 2.5 13.5 13h-11z"/><path d="M8 6.5v3"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Claim held back<time>now</time></span><span class="ui-note__body">No tool call in this run</span></span></li>
+                  </ul>
+                </div>
+              </div></div></div>
+              <span class="t-card">Evidence validator</span>
+              <span class="t-small muted">Unsourced claims never reach the screen</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#guardrails">Guardrails</a></div>
+      <div class="nav__item"><a class="nav__link" href="#status">Status</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="mailto:pilot@veriq.example?subject=Veriq%20pilot%20request">Request a pilot</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="span-3">
+        <h1 id="hero-h">Investigations for support teams</h1>
+        <p class="hero__lead">Veriq reads your transaction data, service health and logs, then writes the cause in plain words, a source on every claim. Pilots run four weeks.</p>
+      </div>
+      <div class="ly-collage span-6 start-4" role="img" aria-label="Veriq at work: an answer to a failed payment with its findings and sources, the execution record of the tool calls behind it, and a drafted customer reply waiting for an agent's review">
+        <div class="ly-collage__set is-on">
+          <div class="ly-piece" style="left: 4%; top: 5%; width: 60%">
+            <span class="pc-lbl">Investigation <span class="pc-mono">TX-8817</span> · charged, no order</span>
+            <span class="pc-h">The payment cleared at 14:02:11, but the order was never created: the order service timed out during the same minute.</span>
+            <div class="pc-row"><span>Charge settled, Rp 1.250.000</span><span class="pc-ref">[S1]</span></div>
+            <div class="pc-row"><span>Order status failed, upstream 504</span><span class="pc-ref">[S2]</span></div>
+            <div class="pc-row pc-hide-sm"><span>Error rate 4.8% from 13:55 to 14:10</span><span class="pc-ref">[S3]</span></div>
+          </div>
+          <div class="ly-piece" style="left: 52%; top: 50%; width: 44%">
+            <span class="pc-lbl">Sources</span>
+            <div class="pc-chips"><span class="pc-chip">S1 transaction.get_history</span><span class="pc-chip">S2 orders.read</span><span class="pc-chip">S3 metrics.error_rate</span></div>
+          </div>
+          <div class="ly-piece pc-last" style="left: 8%; top: 80%; width: 40%">
+            <span class="pc-lbl">Data status</span>
+            <span class="pc-mono pc-amber">partial: logs.search timed out</span>
+          </div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 64%">
+            <span class="pc-lbl">Execution <span class="pc-mono">ex_41f2</span> · on behalf of the signed-in agent</span>
+            <div class="pc-step pc-mono"><span>01</span><span>reasoning</span><span>select tools for TX-8817</span></div>
+            <div class="pc-step pc-mono"><span>02</span><span>tool_call</span><span>transaction.get_history</span></div>
+            <div class="pc-step pc-mono"><span>03</span><span>tool_call</span><span>orders.read</span></div>
+            <div class="pc-step pc-mono"><span>04</span><span>tool_call</span><span>metrics.error_rate</span></div>
+            <div class="pc-step pc-mono pc-hide-sm"><span>05</span><span>validate</span><span>3 claims, 3 sources</span></div>
+          </div>
+          <div class="ly-piece pc-last" style="left: 44%; top: 66%; width: 52%">
+            <span class="pc-lbl">Validator</span>
+            <span class="pc-mono pc-red">held back: "provider was down"</span>
+            <span class="pc-mono">no tool call supports it</span>
+          </div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 58%">
+            <span class="pc-lbl">Draft reply · not sent</span>
+            <span>Your payment of Rp 1.250.000 went through, but your order did not finish processing. We have passed it to our team and will confirm by email today.</span>
+            <div class="pc-btns"><span class="pc-btn pc-btn--on">Review and send</span><span class="pc-btn">Edit</span></div>
+          </div>
+          <div class="ly-piece pc-last" style="left: 40%; top: 62%; width: 56%">
+            <span class="pc-lbl">Escalation to the payments on-call</span>
+            <span class="pc-mono">waiting for the agent to confirm</span>
+          </div>
+        </div>
+      </div>
+      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="mailto:pilot@veriq.example?subject=Veriq%20pilot%20request">Request a pilot<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+    </div></div>
+  </section>
+
+  <section class="section" id="answer" aria-labelledby="answer-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="answer-h" class="span-5">Every complaint, answered with its evidence</h2>
+        <div class="span-6 start-7">
+          <p class="muted">An agent opens the complaint. Veriq runs the tools your engineers registered and writes what happened, each finding with the tool call behind it.</p>
+          <p><a class="link" href="#evidence">See how answers are checked</a></p>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The Veriq workspace: a queue of transaction complaints beside an open investigation that answers with numbered sources" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-ui-still data-open="Open" data-work="Investigating" data-done="Answered">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Veriq <i>/</i> <b>Complaints</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on">Open<em>14</em></span>
+                <span class="ui-win__nav">Mine<em>5</em></span>
+                <span class="ui-win__nav">Escalated<em>2</em></span>
+                <span class="ui-win__nav">Answered</span>
+                <span class="ui-win__label">Views</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Payments</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Top-ups</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Customer</span><span>Complaint</span><span>Status</span><span>Age</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">C1</span><span class="ui-win__who">C-1042</span><span class="ui-win__sub">Charged, order missing · TX-8817</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">C2</span><span class="ui-win__who">C-2210</span><span class="ui-win__sub">Top-up pending for 3 hours</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">5m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">C3</span><span class="ui-win__who">C-0388</span><span class="ui-win__sub">Transfer refused at checkout</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">9m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">C4</span><span class="ui-win__who">C-5127</span><span class="ui-win__sub">Double charge on a QR payment</span><span class="ui-win__st is-you" data-st>Needs you</span><span class="ui-win__age">14m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">C5</span><span class="ui-win__who">C-7741</span><span class="ui-win__sub">Refund not received after 7 days</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">21m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">C6</span><span class="ui-win__who">C-3305</span><span class="ui-win__sub">Voucher not applied to order</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">26m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">C7</span><span class="ui-win__who">C-6019</span><span class="ui-win__sub">Bill payment shows failed</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">33m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">C8</span><span class="ui-win__who">C-4482</span><span class="ui-win__sub">Card declined, balance enough</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">41m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">C9</span><span class="ui-win__who">C-9150</span><span class="ui-win__sub">Cashback missing from statement</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">52m</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-chat" data-ui="chat">
+            <div class="ui-head">
+              <span class="ui-agent" aria-hidden="true"></span>
+              <div class="ui-title">TX-8817 · C-1042</div>
+              <span class="ui-chat__online">Investigating</span>
+              <span class="ui-spacer"></span>
+            </div>
+            <div class="ui-chat__body">
+              <div class="ui-chat__day">Today, 14:09</div>
+              <div class="ui-msg ui-msg--me" data-chat-q>
+                <span class="ui-msg__text">Customer says they were charged Rp 1.250.000 but have no order. Why?</span>
+              </div>
+              <div class="ui-msg ui-msg--bot" data-chat-a>
+                <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                <span class="ui-msg__col">
+                  <span class="ui-chat__answer">The charge settled at 14:02:11 [S1], but the order service returned a 504 [S2]. Its error rate was 4.8% from 13:55 to 14:10 [S3]. <b>Logs are partial: logs.search timed out.</b></span>
+                  <span class="ui-chat__srcs">
+                    <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><ellipse cx="8" cy="4" rx="5" ry="1.8"/><path d="M3 4v8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V4"/></svg>S1 transaction.get_history</span>
+                    <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><ellipse cx="8" cy="4" rx="5" ry="1.8"/><path d="M3 4v8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V4"/></svg>S2 orders.read</span>
+                    <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 12.5h11"/><path d="m3.5 10 3-3.5 2.5 2 3.5-5"/></svg>S3 metrics.error_rate</span>
+                  </span>
+                </span>
+              </div>
+              <div class="ui-msg ui-msg--me">
+                <span class="ui-msg__text">Draft a reply and escalate to payments.</span>
+              </div>
+            </div>
+            <div class="ui-chat__input">
+              <span class="ui-chat__ph">Ask about this transaction</span>
+              <span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="guardrails" aria-labelledby="guardrails-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="guardrails-h">The guardrails are the product. <span class="muted">What Veriq will and will not do, enforced in code.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Checks every claim's source</h3>
+            <p>A runtime validator rejects any claim without a tool call from the same execution, before the agent sees it.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="11" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"drift":0,"speed":0,"grainMotion":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:24px" data-ui-loop>
+                <div class="ui ui-panel ui-checks" data-ui="checklist">
+                  <div class="ui-checks__head"><div class="ui-title">Validating answer · TX-8817</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 5</div></div>
+                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                  <ul class="ui-checks__list">
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Charge time bound to S1</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Order status bound to S2</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Error rate bound to S3</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Masked fields stay masked</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Missing logs named in the answer</span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Runs on your access rights</h3>
+            <p>Each execution acts on behalf of the agent who started it, inside their role's tools and data scope.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="23" data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}' data-fx-params='{"drift":0,"speed":0,"grainMotion":0}'>
+              <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px">
+                <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                  <div class="ui-head">
+                    <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                    <div class="ui-title">Role: Member · JKT Support</div>
+                    <span class="ui-spacer"></span>
+                    <div class="ui-meta" data-tg-count>3 of 5 on</div>
+                  </div>
+                  <ul class="ui-toggles__list">
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">transaction.read</span><span class="ui-tg__sub">Jakarta region only</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="transaction.read" tabindex="-1"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">logs.search</span><span class="ui-tg__sub">Phone numbers masked</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="logs.search" tabindex="-1"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Send internal message</span><span class="ui-tg__sub">Asks the agent to confirm</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Send internal message" tabindex="-1"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Reply to customers</span><span class="ui-tg__sub">Drafts only, never sent</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Reply to customers" tabindex="-1"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Write production data</span><span class="ui-tg__sub">Not supported</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Write production data" tabindex="-1"><i></i></button></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Reads through registered tools</h3>
+          <p>The model picks tools and the tools produce the numbers. No free-form SQL touches a database.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="37" data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}' data-fx-params='{"drift":0,"speed":0,"grainMotion":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+              <div class="ui ui-panel ui-apps" data-ui="integrations">
+                <div class="ui-head"><div class="ui-title">Registered tools</div><span class="ui-spacer"></span><div class="ui-meta" data-apps-count>3 registered</div></div>
+                <ul class="ui-apps__list">
+                  <li class="ui-app is-on"><span class="ui-logo ui-logo--sm"><img data-icon="postgres" src="/kit/icons/postgres.svg" alt=""></span><span class="ui-app__text"><span class="ui-app__name">transaction.get_history</span><span class="ui-app__sub">PostgreSQL view, 100 rows max</span></span><span class="ui-app__state"><span class="ui-chip ui-app__on">Read only</span><button class="ui-btn ui-btn--ghost ui-btn--sm ui-app__connect" type="button" tabindex="-1"><span class="ui-spin ui-app__spin" aria-hidden="true"></span><span>Register</span></button></span></li>
+                  <li class="ui-app is-on"><span class="ui-logo ui-logo--sm"><img data-icon="prometheus" src="/kit/icons/prometheus.svg" alt=""></span><span class="ui-app__text"><span class="ui-app__name">metrics.error_rate</span><span class="ui-app__sub">Prometheus, per service</span></span><span class="ui-app__state"><span class="ui-chip ui-app__on">Read only</span><button class="ui-btn ui-btn--ghost ui-btn--sm ui-app__connect" type="button" tabindex="-1"><span class="ui-spin ui-app__spin" aria-hidden="true"></span><span>Register</span></button></span></li>
+                  <li class="ui-app" data-apps-target><span class="ui-logo ui-logo--sm"><img data-icon="mysql" src="/kit/icons/mysql.svg" alt=""></span><span class="ui-app__text"><span class="ui-app__name">orders.read</span><span class="ui-app__sub">MySQL replica, 5 s timeout</span></span><span class="ui-app__state"><span class="ui-chip ui-app__on">Read only</span><button class="ui-btn ui-btn--ghost ui-btn--sm ui-app__connect" type="button" tabindex="-1"><span class="ui-spin ui-app__spin" aria-hidden="true"></span><span>Register</span></button></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Records every action</h3>
+          <p>Logins, tool calls, approvals and permission changes land in an append-only audit log, per organization.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="41" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"drift":0,"speed":0,"grainMotion":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">tool.call orders.read<time>now</time></span><span class="ui-note__body">On behalf of the JKT Support agent</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">approval.granted<time>3m</time></span><span class="ui-note__body">Escalation to payments, confirmed</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg></span><span class="ui-note__title">role.changed<time>1h</time></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="standard" data-moment="letters-assemble" aria-labelledby="standard-h">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="standard-h">No answer without evidence</h2>
+      <p class="mo-la__sub t-lead">When a tool fails or data is missing, Veriq says so in the answer and names what failed. It never fills the gap with a guess.</p>
+    </div>
+  </section>
+
+  <section class="section bg-dots" id="evidence" aria-labelledby="evidence-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="evidence-h" class="span-5">Binds every claim to its source</h2>
+        <div class="span-6 start-7">
+          <p class="muted">Each investigation is a recorded execution. The engine checks permissions and data scope, then the validator binds each claim to a tool call from the same run.</p>
+          <p><a class="link" href="#faq">Read the questions teams ask</a></p>
+        </div>
+      </div>
+      <div class="frame frame--hero frame--lit" data-visual role="img" aria-label="An answer as structured output: each claim carries a source reference, and the validator flags the one claim that has none">
+        <div class="stage stage--fade-b">
+          <div class="at-rise to-edge" style="--w:560px;--ax:max(24px, 50% - 280px);--ay:48px" data-ui-loop>
+            <div class="ui ui-panel ui-code" data-ui="code">
+              <div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">JSON</i>answer.ex_41f2.json</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>1 held back</span></div>
+              <pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1">{ <span class="f">"summary"</span>: <span class="c">"Charged, order not created"</span>,</span>
+<span class="ui-code__ln" data-n="2">  <span class="f">"claims"</span>: [</span>
+<span class="ui-code__ln" data-n="3" data-note="Bound to S1: transaction.get_history.">    { <span class="k">"text"</span>: <span class="c">"Charge settled 14:02:11"</span>, <span class="k">"source_ref"</span>: <span class="n">"S1"</span> },</span>
+<span class="ui-code__ln" data-n="4" data-note="Bound to S2: orders.read.">    { <span class="k">"text"</span>: <span class="c">"Order failed, upstream 504"</span>, <span class="k">"source_ref"</span>: <span class="n">"S2"</span> },</span>
+<span class="ui-code__ln is-mark" data-n="5">    { <span class="k">"text"</span>: <span class="c">"Provider was down"</span>, <span class="k">"source_ref"</span>: <span class="n">null</span> }</span>
+<span class="ui-code__ln" data-n="6">  ],</span>
+<span class="ui-code__ln" data-n="7" data-note="Partial data is stated, not hidden.">  <span class="f">"data_status"</span>: <span class="c">"partial: logs.search timed out"</span> }</span></code></pre>
+              <div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>Held back: no tool call in this execution supports it.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid names4">
+        <div class="span-3"><h3>Same-run sources only</h3><p>A source from another run does not count.</p></div>
+        <div class="span-3"><h3>Missing data named</h3><p>Failed tools appear in the data status.</p></div>
+        <div class="span-3"><h3>Hypotheses labelled</h3><p>With the evidence for and against.</p></div>
+        <div class="span-3"><h3>Masked stays masked</h3><p>Card and phone numbers never unmask.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="connectors" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="connectors-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="connectors-h">Reads your systems, read-only</h2>
+          <p class="t-lead">Your engineers map each business app to the services, metrics and logs behind it. Veriq queries them with credentials the model never sees.</p>
+          <ul class="stack-3">
+            <li>Writes need a separate tool and an approval</li>
+            <li>Credentials encrypted, never in prompts or traces</li>
+            <li>Service catalog and playbooks your team owns</li>
+          </ul>
+          <p><a class="link" href="#status">See what is built today</a></p>
+        </div>
+        <div class="frame frame--split span-6 start-7" role="img" aria-label="Veriq at the centre, reading PostgreSQL, MySQL, Prometheus, Loki and REST APIs">
+          <div class="dg" data-diagram='{"layout":"hub","alt":"Veriq reads PostgreSQL, MySQL, Prometheus, Loki and REST APIs, read-only.","center":{"label":"Veriq","icon":"text:V"},"spokes":[{"label":"PostgreSQL","icon":"postgres"},{"label":"MySQL","icon":"mysql"},{"label":"Prometheus","icon":"prometheus"},{"label":"Loki","icon":"ui:file-text"},{"label":"REST APIs","icon":"ui:webhook"}]}'></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="status" aria-labelledby="status-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="status-h">Where the product stands</h2>
+          <p class="t-lead">Pre-release. The pilot starts once the investigation flow is complete.</p>
+          <dl class="status-rows">
+            <div class="rows__row"><dt>Tenant isolation and audit log</dt><dd>built</dd></div>
+            <div class="rows__row"><dt>Password and OIDC sign-in</dt><dd>built</dd></div>
+            <div class="rows__row"><dt>Tool engine and evidence validator</dt><dd>in build</dd></div>
+            <div class="rows__row"><dt>Support investigation flow</dt><dd>queued</dd></div>
+            <div class="rows__row"><dt>Four-week pilot with CS teams</dt><dd>open</dd></div>
+          </dl>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="Veriq's build plan as a pipeline: isolation and sign-in done, the tool engine running, the investigation flow and the pilot queued">
+          <div class="stage"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:24px">
+            <div class="ui ui-panel ui-pipe" data-ui="pipeline-board" data-ui-still>
+              <div class="ui-pipe__head">
+                <span class="ui-pipe__repo">veriq</span><i class="ui-pipe__slash">/</i><code class="ui-pipe__ref">phase-1</code>
+                <span class="ui-spacer"></span>
+                <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done="Pilot ready">In build</span>
+              </div>
+              <ol class="ui-pipe__steps">
+                <li class="ui-pipe__step is-done"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Isolation</span></span><code class="ui-pipe__cmd">RLS + audit</code><span class="ui-pipe__time">done</span></li>
+                <li class="ui-pipe__step is-done"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Sign-in</span></span><code class="ui-pipe__cmd">OIDC + local</code><span class="ui-pipe__time">done</span></li>
+                <li class="ui-pipe__step is-run" style="--k:0.3"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Tool engine</span></span><code class="ui-pipe__cmd">tools + masking</code><span class="ui-pipe__time">running</span></li>
+                <li class="ui-pipe__step"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Investigation</span></span><code class="ui-pipe__cmd">answer + draft</code><span class="ui-pipe__time">Queued</span></li>
+                <li class="ui-pipe__step"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Pilot</span></span><code class="ui-pipe__cmd">4 weeks</code><span class="ui-pipe__time">Queued</span></li>
+              </ol>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-band" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="faq-h">Questions</h2>
+          <p class="muted">What support and engineering leads ask before a pilot.</p>
+          <p><a class="link" href="mailto:pilot@veriq.example?subject=Question%20about%20Veriq">Email a question</a></p>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Does Veriq reply to customers?</h3><p>No. It drafts the reply; a support agent reviews, edits and sends it.</p></div>
+          <div class="faq__item"><h3>Can it change production data?</h3><p>No. Refunds, status changes and restarts are outside its scope by design.</p></div>
+          <div class="faq__item"><h3>Which systems can it read?</h3><p>PostgreSQL, MySQL, Loki, Prometheus and REST APIs, through read-only connectors your engineers register.</p></div>
+          <div class="faq__item"><h3>Which languages does it answer in?</h3><p>Bahasa Indonesia and English.</p></div>
+          <div class="faq__item"><h3>Where does it run?</h3><p>Self-hosted: one container plus PostgreSQL, inside your own infrastructure.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head"><h2 id="close-h">Explain the next failed payment yourself</h2><p class="t-small muted">Four weeks, your support agents, your data.</p></div>
+      <a class="btn btn--primary btn--xl" href="mailto:pilot@veriq.example?subject=Veriq%20pilot%20request">Request a pilot<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-5">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Veriq</a>
+          <p class="footer__lede">Investigations for support teams.</p>
+        </div>
+        <div class="span-2 start-7 footer__col"><h3>Product</h3><ul><li><a href="#answer">The answer</a></li><li><a href="#guardrails">Guardrails</a></li><li><a href="#evidence">Evidence</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Platform</h3><ul><li><a href="#connectors">Connectors</a></li><li><a href="#status">Status</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Pilot</h3><ul><li><a href="#faq">Questions</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Veriq</span>
+        <ul class="socials" aria-label="Social"></ul>
+        <span>Product names and logos are trademarks of their owners</span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/kit/system.js"></script>
+<script type="module" src="/kit/motion/motion.js"></script>
+<script type="module" src="/kit/layout/layout.js"></script>
+<script type="module" src="/kit/diagrams/mount.js"></script>
+</body>
 </html>
