@@ -29,7 +29,7 @@ export async function buildApp() {
     });
     app.setNotFoundHandler((request, reply) => {
       if (request.method === 'GET' && !request.url.startsWith('/api')) {
-        return reply.sendFile('index.html');
+        return reply.sendFile('app.html');
       }
       return reply.code(404).send({ error: 'not found' });
     });
