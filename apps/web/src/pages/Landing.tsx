@@ -138,7 +138,7 @@ function AnswerCard() {
     'Error rate 4.8% during 13:55-14:10',
   ];
   return (
-    <figure className="overflow-hidden rounded-lg border border-edge bg-surface">
+    <figure id="answer" className="scroll-mt-20 overflow-hidden rounded-lg border border-edge bg-surface">
       <figcaption className="border-b border-edge bg-background px-4 py-2.5 text-xs font-medium text-muted">
         Investigation TX-8817 · customer charged, order missing
       </figcaption>
